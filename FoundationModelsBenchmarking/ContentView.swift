@@ -8,17 +8,33 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var viewModel = BenchmarkViewModel()
+    @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            RunListView(runs: viewModel.runs, selection: $viewModel.selectedRunID)
+        } detail: {
+            VStack(spacing: 0) {
+                DetailHeaderView(viewModel: viewModel)
+                Divider()
+                    .opacity(0.2)
+                if let run = viewModel.selectedRun {
+                    RunDetailView(run: run, monitor: viewModel.monitor)
+                } else {
+                    DashboardView(viewModel: viewModel)
+                }
+            }
+            .background(AppTheme.background)
         }
-        .padding()
+        .navigationSplitViewStyle(.balanced)
+        .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 380)
+        .tint(AppTheme.accent)
+        .preferredColorScheme(.dark)
     }
 }
 
 #Preview {
     ContentView()
+        .frame(width: 1200, height: 800)
 }
